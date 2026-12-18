@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Код подтверждения — keyauth{% endblock %}
+{% block content %}
+<div class="card login">
+  <h1>Код подтверждения</h1>
+  <p class="muted">Введите шестизначный код из приложения-аутентификатора.</p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form class="stack" method="post" action="/login/totp" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Код <input name="code" required inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code" autofocus></label>
+    <button type="submit">Подтвердить</button>
+  </form>
+  <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="link" type="submit">Отмена</button></form>
+</div>
+{% endblock %}

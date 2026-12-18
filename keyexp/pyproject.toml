@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keyexp"
+version = "0.1.0"
+description = "Скрипты экспериментов главы 3 для прототипа keyauth (клавиатурный почерк)"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24", "scipy>=1.10", "matplotlib>=3.7", "pandas>=2.0"]
+
+[project.optional-dependencies]
+ml = ["scikit-learn>=1.3"]
+dev = ["pytest>=7"]
+
+[tool.setuptools.packages.find]
+include = ["keyexp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

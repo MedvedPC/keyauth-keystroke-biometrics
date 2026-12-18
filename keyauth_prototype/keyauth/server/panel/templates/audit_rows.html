@@ -1,0 +1,15 @@
+<div class="table-wrap"><table>
+  <tr><th class="num">№</th><th>Время</th><th>Источник</th><th>Событие</th><th>Станция</th><th>SID</th><th>Администратор</th><th>Подробности</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td class="num">{{ r.seq }}</td><td class="nowrap">{{ r.at|ts }}</td><td>{{ r.source }}</td><td><code>{{ r.kind }}</code></td>
+    <td>{{ r.station_id or "" }}</td><td class="mono">{{ r.sid or "" }}</td><td>{{ r.actor or "" }}</td>
+    <td class="details">{% for k, v in r.details|dictsort %}{{ k }}={{ v }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+  </tr>
+  {% else %}<tr><td colspan="8" class="muted">Записей нет.</td></tr>{% endfor %}
+</table></div>
+<div class="pager">
+  <span class="muted">Всего: {{ total }}, страница {{ page + 1 }} из {{ pages }}</span>
+  {% if page > 0 %}<button class="secondary" hx-get="/audit/rows?{{ query|urlencode }}&amp;page={{ page - 1 }}" hx-target="#rows">Новее</button>{% endif %}
+  {% if page + 1 < pages %}<button class="secondary" hx-get="/audit/rows?{{ query|urlencode }}&amp;page={{ page + 1 }}" hx-target="#rows">Старее</button>{% endif %}
+</div>

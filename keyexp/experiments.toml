@@ -1,0 +1,57 @@
+# Параметры экспериментов главы 3. Все значения вынесены сюда (не в код).
+# Воспроизводимость: единое начальное значение генератора (general.seed);
+# каждый эксперимент получает независимый поток, выведенный из seed и имени.
+
+[general]
+seed = 20261013
+dataset = "keyrecs"                 # keyrecs | keycollect_keystrokes | keycollect_keyevents
+data_dir = "/home/user/in/keyrecs"
+out_dir  = "/home/user/work/keyexp_pkg/results/keyrecs"
+
+# Протокол «на чём учим / на чём проверяем». Для KeyRecs — переписывание,
+# сессия 1 -> сессия 2. Для собственного набора keycollect здесь задаётся
+# переписывание 1-2 -> переписывание 3-4 и пересказ 3-4 (перекрёстный эксперимент).
+[protocol]
+enroll_session = 1
+verify_session = 2
+enroll_task = "transcription"
+verify_task = "transcription"
+
+[build]
+calibration_quantile = 0.95
+login_methods = ["manhattan_scaled", "euclidean", "mahalanobis", "ocsvm"]
+
+[login]                              # эксперимент 2
+n_reference_default = 12
+n_reference_grid = [5, 8, 12, 16, 20, 30, 50]
+bootstrap = 300
+
+[classes_codes]                      # эксперимент 3
+window_sizes = [20, 40, 80, 160]
+methods = ["manhattan_scaled", "euclidean"]
+bootstrap = 500
+
+[continuous]                         # эксперимент 4
+disable_replay_guard = true          # детектор повтора оценивается в эксперименте 5
+prefix_min = 300
+prefix_max = 1200
+max_impostor_keystrokes = 450
+detect_horizons = [100, 200, 500]
+sensitivity_impostors = 20
+grid_window = [20, 40, 80]
+grid_threshold = [0.3, 0.4, 0.5, 0.6]
+grid_decay = [0.8, 0.9, 0.95]
+grid_block = [0.2, 0.3, 0.4]
+
+[replay]                             # эксперимент 5
+sigma_grid_ms = [0, 0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30, 50]
+replay_ages = [1, 2, 4, 8, 16]
+attacks_per_user = 20
+
+[guessing]                           # эксперимент 6
+population_size = 1000000
+chunk = 100000
+
+[performance]                        # эксперимент 7
+build_repeats = 50
+score_repeats = 2000

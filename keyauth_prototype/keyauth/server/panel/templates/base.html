@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true}'>
+<title>{% block title %}keyauth — сервер управления{% endblock %}</title>
+<link rel="stylesheet" href="/static/panel.css">
+<script src="/static/htmx-2.0.4.min.js" defer></script>
+</head>
+<body{% if me %} hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'{% endif %}>
+<header><div class="bar">
+  <span class="brand">keyauth</span>
+  {% if me %}
+  <nav>
+    <a href="/">Обзор</a>
+    {% if is_admin %}
+    <a href="/users">Пользователи</a>
+    <a href="/stations">Станции</a>
+    <a href="/policy">Политика</a>
+    <a href="/requests">Запросы</a>
+    {% endif %}
+    <a href="/audit">Журнал</a>
+    {% if is_admin %}<a href="/admins">Администраторы</a>{% endif %}
+  </nav>
+  <span class="who">
+    <a href="/account">{{ me.username }}</a> <span class="badge">{{ me.role }}</span>
+    <form class="inline" method="post" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button class="link" type="submit">Выйти</button>
+    </form>
+  </span>
+  {% endif %}
+</div></header>
+<main>
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

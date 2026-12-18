@@ -1,0 +1,11 @@
+{
+  "retention_until": "2027-01-31",
+  "require_paper_consent": true,
+  "max_package_bytes": 67108864,
+  "max_hold_ms": 3000,
+  "resume_gap_s": 10.0,
+  "keep_autorepeat": true,
+  "scrypt_n": 131072,
+  "scrypt_r": 8,
+  "scrypt_p": 1
+}

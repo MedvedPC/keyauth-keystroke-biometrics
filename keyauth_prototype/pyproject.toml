@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "keyauth"
+version = "0.5.0"
+description = "Прототип подсистемы непрерывной биометрической аутентификации по клавиатурному почерку"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+ml = ["scikit-learn>=1.3"]
+crypto = ["cryptography>=42"]
+server = [
+    "cryptography>=42",
+    "scikit-learn>=1.3",
+    "fastapi>=0.110",
+    "uvicorn>=0.30",
+    "jinja2>=3.1",
+    "python-multipart>=0.0.9",
+    "segno>=1.6",
+]
+dev = ["pytest>=7", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+include = ["keyauth*"]
+
+[tool.setuptools.package-data]
+"keyauth.server.panel" = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

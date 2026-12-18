@@ -1,0 +1,16 @@
+{
+  "min_samples": 5,
+  "min_scale_s": 0.001,
+  "max_abs_value_s": 10.0,
+  "calibration_quantile": 0.95,
+  "cov_ridge": 1e-06,
+  "ocsvm_nu": 0.1,
+  "ocsvm_gamma": null,
+  "min_feature_presence": 0.5,
+  "methods": [
+    "manhattan_scaled",
+    "euclidean",
+    "mahalanobis",
+    "ocsvm"
+  ]
+}

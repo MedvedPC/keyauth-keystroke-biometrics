@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Станции</h1>
+<div class="card">
+  <h2>Зарегистрировать станцию</h2>
+  <form class="stack" method="post" action="/stations">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Идентификатор (CN сертификата) <input name="station_id" required maxlength="64"></label>
+    <label>Отпечаток SHA-256 сертификата <input name="fingerprint" maxlength="128" class="mono"></label>
+    <label>или сертификат PEM <textarea name="cert_pem" maxlength="8192" class="mono"></textarea></label>
+    <label>Описание <input name="description" maxlength="200"></label>
+    <button type="submit">Зарегистрировать</button>
+  </form>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>Станция</th><th>Отпечаток сертификата</th><th>Состояние</th><th class="num">Событий принято</th><th>Описание</th><th></th></tr>
+  {% for s in stations %}
+  <tr>
+    <td><code>{{ s.station_id }}</code></td>
+    <td><code>{{ s.cert_sha256 }}</code></td>
+    <td>{% if s.enabled %}<span class="badge ok">включена</span>{% else %}<span class="badge bad">отключена</span>{% endif %}</td>
+    <td class="num">{{ s.last_audit_seq }}</td>
+    <td>{{ s.description }}</td>
+    <td>
+      <form class="inline" method="post" action="/stations/{{ s.station_id }}/enabled">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="value" value="{{ 0 if s.enabled else 1 }}">
+        <button class="link" type="submit">{{ "Отключить" if s.enabled else "Включить" }}</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="6" class="muted">Станций нет.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

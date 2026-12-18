@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Шаблон: {{ "вход" if mode == "login" else "непрерывный режим" }}</h1>
+<p>Пользователь <a href="/users/{{ sid }}"><code>{{ sid }}</code></a>, станция <code>{{ station_id }}</code></p>
+<p class="muted">Перевыпуск выдаёт содержимое выбранной версии под новым номером: станция примет его, защита от отката сохраняется.</p>
+<div class="table-wrap"><table>
+  <tr><th class="num">Версия</th><th>Происхождение</th><th class="num">Родитель</th><th>Выпущена</th><th>Кем</th><th></th></tr>
+  {% for v in versions %}
+  <tr>
+    <td class="num">{{ v.version }}</td><td>{{ v.source }}</td><td class="num">{{ v.parent_version or "—" }}</td>
+    <td>{{ v.created_at|ts }}</td><td>{{ v.created_by or "сервер" }}</td>
+    <td>{% if not loop.first %}
+      <form class="inline" method="post" action="/templates/{{ sid }}/{{ station_id }}/{{ mode }}/reissue">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="version" value="{{ v.version }}">
+        <button class="link" type="submit">Перевыпустить</button>
+      </form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Запросы</h1>
+<h2>Повторная регистрация</h2>
+<div class="table-wrap"><table>
+  <tr><th class="num">№</th><th>SID</th><th>Станция</th><th>Режим</th><th>Статус</th><th>Создан</th><th>Решение</th></tr>
+  {% for r in requests %}
+  <tr>
+    <td class="num">{{ r.id }}</td><td><a href="/users/{{ r.sid }}"><code>{{ r.sid }}</code></a></td>
+    <td><code>{{ r.station_id }}</code></td><td>{{ r.mode }}</td><td>{{ r.status }}</td>
+    <td>{{ r.created_at|ts }}</td>
+    <td>{% if r.status == "pending" %}
+      <form class="inline" method="post" action="/requests/{{ r.id }}/decision">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button name="decision" value="approve" type="submit">Подтвердить</button>
+        <button class="danger" name="decision" value="decline" type="submit">Отклонить</button>
+      </form>
+      {% else %}<span class="muted">{{ r.decided_by or "" }} {{ r.decided_at|ts }}</span>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">Запросов нет.</td></tr>{% endfor %}
+</table></div>
+
+<h2>Кандидаты адаптации с большим дрейфом</h2>
+<p class="muted">Новая версия шаблона удалена от эталонной регистрации больше допустимого; выпуск требует подтверждения.</p>
+<div class="table-wrap"><table>
+  <tr><th class="num">№</th><th>SID</th><th>Станция</th><th>Режим</th><th class="num">Родитель</th><th class="num">Дрейф r</th><th>Решение</th></tr>
+  {% for c in candidates %}
+  <tr>
+    <td class="num">{{ c.id }}</td><td><code>{{ c.sid }}</code></td><td><code>{{ c.station_id }}</code></td>
+    <td>{{ c.mode }}</td><td class="num">{{ c.parent_version }}</td><td class="num">{{ "%.3f"|format(c.drift) }}</td>
+    <td><form class="inline" method="post" action="/candidates/{{ c.id }}/decision">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button name="decision" value="approve" type="submit">Выпустить</button>
+        <button class="danger" name="decision" value="decline" type="submit">Отклонить</button>
+      </form></td>
+  </tr>
+  {% else %}<tr><td colspan="7" class="muted">Кандидатов нет.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

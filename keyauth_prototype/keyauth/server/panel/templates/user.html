@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ user.display_name or "Пользователь" }}</h1>
+<div class="card">
+  <p>SID: <code>{{ user.sid }}</code></p>
+  <form class="inline" method="post" action="/users/{{ user.sid }}/enabled">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="value" value="{{ 0 if user.enabled else 1 }}">
+    <button class="secondary" type="submit">{{ "Отключить" if user.enabled else "Включить" }}</button>
+  </form>
+  <form class="inline" method="post" action="/users/{{ user.sid }}/adaptation">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <input type="hidden" name="value" value="{{ 0 if user.adaptation_enabled else 1 }}">
+    <button class="secondary" type="submit">{{ "Выключить адаптацию" if user.adaptation_enabled else "Включить адаптацию" }}</button>
+  </form>
+</div>
+
+<h2>Станции и шаблоны</h2>
+<div class="table-wrap"><table>
+  <tr><th>Станция</th><th>Первая регистрация</th><th>Шаблон входа</th><th>Шаблон непрерывного режима</th><th></th></tr>
+  {% for b in bindings %}
+  <tr>
+    <td><code>{{ b.row.station_id }}</code></td>
+    <td>{% if b.row.enroll_allowed %}<span class="badge warn">разрешена</span>{% else %}<span class="muted">использована / запрещена</span>{% endif %}</td>
+    {% for mode in ["login", "continuous"] %}
+    <td>{% set t = b.modes[mode] %}
+      {% if t %}<a href="/templates/{{ user.sid }}/{{ b.row.station_id }}/{{ mode }}">версия {{ t.version }}</a> <span class="muted">({{ t.source }})</span>
+      {% else %}<span class="muted">нет</span>{% endif %}</td>
+    {% endfor %}
+    <td>
+      <form class="inline" method="post" action="/users/{{ user.sid }}/bind">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="station_id" value="{{ b.row.station_id }}">
+        <input type="hidden" name="enroll_allowed" value="{{ 0 if b.row.enroll_allowed else 1 }}">
+        <button class="link" type="submit">{{ "Запретить регистрацию" if b.row.enroll_allowed else "Разрешить регистрацию" }}</button>
+      </form> ·
+      <form class="inline" method="post" action="/users/{{ user.sid }}/unbind">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="station_id" value="{{ b.row.station_id }}">
+        <button class="link" type="submit">Открепить</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="muted">Не закреплён ни за одной станцией.</td></tr>{% endfor %}
+</table></div>
+
+<div class="card">
+  <h2>Закрепить за станцией</h2>
+  <form class="row" method="post" action="/users/{{ user.sid }}/bind">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Станция
+      <select name="station_id">{% for s in stations %}<option value="{{ s.station_id }}">{{ s.station_id }}</option>{% endfor %}</select>
+    </label>
+    <label>Первая регистрация
+      <select name="enroll_allowed"><option value="1">разрешить</option><option value="0">запретить</option></select>
+    </label>
+    <button type="submit">Закрепить</button>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Удалить пользователя</h2>
+  <p class="muted">Удаляются шаблоны всех версий, пулы векторов признаков и запросы. Записи журнала сохраняются.</p>
+  <form class="row" method="post" action="/users/{{ user.sid }}/delete">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Для подтверждения введите SID <input name="confirm" required maxlength="200" size="44"></label>
+    <button class="danger" type="submit">Удалить</button>
+  </form>
+</div>
+{% endblock %}

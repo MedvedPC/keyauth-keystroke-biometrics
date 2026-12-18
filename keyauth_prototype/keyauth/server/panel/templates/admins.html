@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Администраторы</h1>
+<div class="card">
+  <h2>Добавить учётную запись</h2>
+  <form class="row" method="post" action="/admins" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>Имя <input name="username" required maxlength="64" pattern="[A-Za-z0-9._\-]{3,64}"></label>
+    <label>Роль <select name="role">{% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select></label>
+    <label>Пароль <input name="password" type="password" required maxlength="256" autocomplete="new-password"></label>
+    <button type="submit">Добавить</button>
+  </form>
+  <p class="muted">admin — все операции; auditor — только обзор и журнал.</p>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>Имя</th><th>Роль</th><th>Состояние</th><th>TOTP</th><th>Создан</th><th></th></tr>
+  {% for a in admins %}
+  <tr>
+    <td>{{ a.username }}</td><td>{{ a.role }}</td>
+    <td>{% if a.enabled %}<span class="badge ok">включена</span>{% else %}<span class="badge bad">отключена</span>{% endif %}</td>
+    <td>{% if a.totp_enrolled_at %}<span class="badge ok">с {{ a.totp_enrolled_at|ts }}</span>{% else %}<span class="badge warn">не подключён</span>{% endif %}</td>
+    <td>{{ a.created_at|ts }}</td>
+    <td>{% if a.username != me.username %}
+      <form class="inline" method="post" action="/admins/{{ a.username }}/enabled">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <input type="hidden" name="value" value="{{ 0 if a.enabled else 1 }}">
+        <button class="link" type="submit">{{ "Отключить" if a.enabled else "Включить" }}</button>
+      </form>{% if a.totp_enrolled_at %} ·
+      <form class="inline" method="post" action="/admins/{{ a.username }}/totp/reset">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button class="link" type="submit">Сбросить TOTP</button>
+      </form>{% endif %}{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

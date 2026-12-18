@@ -1,0 +1,114 @@
+# Правила Semgrep инструмента сбора keycollect — адаптация .semgrep/keyauth-privacy.yml
+# прототипа keyauth 0.5.0.
+#
+# В прототипе коды клавиш и текст не хранятся вовсе (гарантия продукта). В инструменте
+# сбора они хранятся осознанно, с согласия участника (порядок исследования), поэтому:
+#  - запрет логирования, вывода и исключений с событиями, кодами и текстом сохраняется
+#    и расширен (скан-код, символы, записи заданий, экспорт);
+#  - запись в файлы разрешена только модулям хранения и экспорта (keycollect-raw-write-only-in-store);
+#  - глобальный перехват клавиатуры запрещён (keycollect-no-global-capture): только окно программы;
+#  - экспорт (а) не должен содержать текста и скан-кодов (keycollect-export-a-no-text).
+# Пути в paths указаны в двух формах: относительно пакета (semgrep scan keycollect) и
+# относительно корня проекта (semgrep scan .). С версии Semgrep 1.188 шаблоны без
+# префикса привязываются к корню проекта, поэтому пишем **/явно (иначе исключения
+# перестают срабатывать и появляются ложные находки keycollect-raw-write-only-in-store).
+rules:
+  - id: keycollect-no-keystroke-logging
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Запрещено логировать и выводить события клавиатуры, коды клавиш, набранный текст и
+      записи заданий. Журналируются только идентификаторы, агрегаты и исходы.
+    patterns:
+      - pattern-either:
+          - pattern: logging.$FN(..., $X, ...)
+          - pattern: $LOG.debug(..., $X, ...)
+          - pattern: $LOG.info(..., $X, ...)
+          - pattern: $LOG.warning(..., $X, ...)
+          - pattern: $LOG.error(..., $X, ...)
+          - pattern: $LOG.exception(..., $X, ...)
+          - pattern: $LOG.critical(..., $X, ...)
+          - pattern: print(..., $X, ...)
+          - pattern: sys.stdout.write($X)
+          - pattern: sys.stderr.write($X)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*\b(password|passwd|key_times|vk|vk_?code|key_?code|scan|scan_?code|codepoint|chars?|keystrokes?|key_?events?|events|ev|it|items?|window|frames?|text|typed|typed_text|passage|paragraphs?|content|chunks?|entry|rows?)\b.*
+  - id: keycollect-no-keystroke-in-exception
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Текст исключения не должен содержать коды клавиш, события клавиатуры или набранный
+      текст: сообщения исключений попадают в журналы и на экран.
+    patterns:
+      - pattern: raise $EXC(..., $X, ...)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*\b(password|passwd|key_times|vk_?code|key_?code|scan_?code|codepoint|keystrokes?|key_?events?|typed|typed_text|passage)\b.*
+  - id: keycollect-no-global-capture
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Инструмент сбора получает ввод только из собственного окна. Глобальные хуки
+      (WH_KEYBOARD_LL), Raw Input с RIDEV_INPUTSINK и опрос состояния клавиатуры запрещены.
+    pattern-either:
+      - pattern: $X.SetWindowsHookExW(...)
+      - pattern: $X.SetWindowsHookExA(...)
+      - pattern: $X.SetWindowsHookEx(...)
+      - pattern: $X.RegisterRawInputDevices(...)
+      - pattern: $X.GetAsyncKeyState(...)
+      - pattern: import pynput
+      - pattern: from pynput import $Y
+      - pattern: import keyboard
+      - pattern: from keyboard import $Y
+  - id: keycollect-raw-write-only-in-store
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Запись в файлы разрешена только модулям хранения и экспорта (records, localstore,
+      package, lab.registry, lab.keys, lab.export_*, lab.cli — шаблон конфигурации с открытым
+      ключом): данные с кодами клавиш и текстом не должны попадать в иные файлы.
+    paths:
+      exclude:
+        - "**/records.py"
+        - "**/keycollect/records.py"
+        - "**/localstore.py"
+        - "**/keycollect/localstore.py"
+        - "**/package.py"
+        - "**/keycollect/package.py"
+        - "**/lab/registry.py"
+        - "**/keycollect/lab/registry.py"
+        - "**/lab/keys.py"
+        - "**/keycollect/lab/keys.py"
+        - "**/lab/export_keyauth.py"
+        - "**/keycollect/lab/export_keyauth.py"
+        - "**/lab/export_keyrecs.py"
+        - "**/keycollect/lab/export_keyrecs.py"
+        - "**/lab/cli.py"
+        - "**/keycollect/lab/cli.py"
+        - "**/selftest.py"
+        - "**/keycollect/selftest.py"
+        - "tests/"
+    pattern-either:
+      - patterns:
+          - pattern: open($F, $M, ...)
+          - metavariable-regex:
+              metavariable: $M
+              regex: .*[wax+].*
+      - pattern: $P.write_text(...)
+      - pattern: $P.write_bytes(...)
+      - pattern: os.open(...)
+      - pattern: os.fdopen(...)
+      - pattern: gzip.open(...)
+      - pattern: atomic_write(...)
+  - id: keycollect-export-a-no-text
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Экспорт (а) для прототипа keyauth содержит только классы клавиш, направление и время:
+      набранный текст, символы и скан-коды в него не попадают.
+    paths:
+      include:
+        - "**/lab/export_keyauth.py"
+        - "**/keycollect/lab/export_keyauth.py"
+    pattern-regex: \b(CharEvent|Mark\.TEXT|\.scan|\.codepoint)\b

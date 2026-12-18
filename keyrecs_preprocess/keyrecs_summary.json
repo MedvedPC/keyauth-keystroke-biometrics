@@ -1,0 +1,39 @@
+{
+  "free_text": {
+    "pairs_total": 562398,
+    "pairs_repaired_quote_key": 26,
+    "sessions_excluded": [
+      {
+        "participant": "p004",
+        "session": 1,
+        "keystrokes": 4700,
+        "reason": "недостоверных удержаний 42%"
+      },
+      {
+        "participant": "p004",
+        "session": 2,
+        "keystrokes": 38,
+        "reason": "< 500 нажатий"
+      }
+    ],
+    "participants_kept": 98,
+    "participants_with_both_sessions": 98,
+    "keystrokes_total": 557858,
+    "keystrokes_per_session": {
+      "min": 2425,
+      "median": 2820,
+      "max": 3655
+    },
+    "hold_zero_or_negative_share": 0.0064,
+    "hold_too_long_share": 0.004,
+    "max_hold_ms": 3000,
+    "press_order_differs_share": 0.0313,
+    "code_other_share": 0.0006
+  },
+  "fixed_text": {
+    "password": "vpwjkeurkb",
+    "rows_total": 19772,
+    "rows_dropped_invalid": 0,
+    "participants": 99
+  }
+}

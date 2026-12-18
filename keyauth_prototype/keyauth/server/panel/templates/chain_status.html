@@ -1,0 +1,9 @@
+{% if chain.ok %}<span class="badge ok">цепочка цела, записей: {{ chain.checked }}{% if chain.start_seq > 1 %}, с № {{ chain.start_seq }}{% endif %}</span>
+{% elif chain.reason == "checkpoint_signature" %}<span class="badge bad">подпись контрольной точки не сходится</span>
+{% else %}<span class="badge bad">нарушение на записи {{ chain.first_bad_seq }} (проверено {{ chain.checked }})</span>{% endif %}
+{% if tail %}
+{% if tail.reason == "no_anchor" %}<span class="badge">конец журнала ещё не фиксировался</span>
+{% elif tail.ok %}<span class="badge ok">конец журнала совпадает с фиксацией № {{ tail.anchor_seq }}</span>
+{% elif tail.reason == "truncated" %}<span class="badge bad">журнал короче зафиксированного (№ {{ tail.anchor_seq }})</span>
+{% else %}<span class="badge bad">фиксация конца журнала не сходится</span>{% endif %}
+{% endif %}

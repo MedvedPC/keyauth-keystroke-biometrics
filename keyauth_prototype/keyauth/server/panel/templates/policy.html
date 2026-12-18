@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Политика</h1>
+<p class="muted">Действует версия {{ policy.version }}. Сохранение выпускает новую подписанную версию; станции получат её при синхронизации.</p>
+<form class="card" method="post" action="/policy">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="policy-form">
+  {% for f in form_fields %}
+    <label>{{ f.label }} <span class="mono">{{ f.name }}</span>
+      {% if f.kind == "bool" %}
+        <select name="{{ f.name }}"><option value="true"{% if f.value %} selected{% endif %}>да</option><option value="false"{% if not f.value %} selected{% endif %}>нет</option></select>
+      {% elif f.kind == "method" %}
+        <select name="{{ f.name }}">{% for m in methods %}<option value="{{ m }}"{% if m == f.value %} selected{% endif %}>{{ m }}</option>{% endfor %}</select>
+      {% elif f.kind == "int" %}
+        <input name="{{ f.name }}" type="number" step="1" value="{{ f.value }}" required>
+      {% else %}
+        <input name="{{ f.name }}" type="number" step="any" value="{{ f.value }}" required>
+      {% endif %}
+    </label>
+  {% endfor %}
+  </div>
+  <p><button type="submit">Выпустить новую версию</button></p>
+</form>
+<h2>История</h2>
+<div class="table-wrap"><table>
+  <tr><th class="num">Версия</th><th>Выпущена</th><th>Кем</th></tr>
+  {% for h in history %}<tr><td class="num">{{ h.version }}</td><td>{{ h.created_at|ts }}</td><td>{{ h.created_by }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

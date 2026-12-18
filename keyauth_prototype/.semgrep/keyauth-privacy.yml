@@ -1,0 +1,35 @@
+# Правила Semgrep проекта keyauth: приватность ввода, слой 4 (project_context.md).
+# Коды клавиш, набранный текст, пароль и последовательности событий клавиатуры
+# не должны попадать в журналы, вывод и исключения.
+rules:
+  - id: keyauth-no-keystroke-logging
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Запрещено логировать события клавиатуры, коды клавиш, тайминги ввода
+      пароля и пароль (приватность ввода, слой 4). Журналируются только
+      агрегаты, оценки и исходы.
+    patterns:
+      - pattern-either:
+          - pattern: logging.$FN(..., $X, ...)
+          - pattern: $LOG.debug(..., $X, ...)
+          - pattern: $LOG.info(..., $X, ...)
+          - pattern: $LOG.warning(..., $X, ...)
+          - pattern: $LOG.error(..., $X, ...)
+          - pattern: $LOG.exception(..., $X, ...)
+          - pattern: $LOG.critical(..., $X, ...)
+          - pattern: print(..., $X, ...)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*\b(password|passwd|key_times|vk|vk_?code|key_?code|keystrokes?|key_?events?|events|window|frames?|text)\b.*
+  - id: keyauth-no-keystroke-in-exception
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Текст исключения не должен содержать пароль, коды клавиш или события
+      клавиатуры: сообщения исключений попадают в журналы.
+    patterns:
+      - pattern: raise $EXC(..., $X, ...)
+      - metavariable-regex:
+          metavariable: $X
+          regex: (?i).*\b(password|passwd|key_times|vk_?code|key_?code|keystrokes?|key_?events?)\b.*

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Журнал</h1>
+<div class="card">
+  <form class="row" hx-get="/audit/rows" hx-target="#rows" hx-trigger="load, change, submit" hx-indicator="#loading">
+    <label>Источник
+      <select name="source"><option value="">все</option><option value="station">станции</option><option value="admin">администраторы</option><option value="server">сервер</option></select>
+    </label>
+    <label>Вид события
+      <select name="kind"><option value="">все</option>{% for k in kinds %}<option value="{{ k }}">{{ k }}</option>{% endfor %}</select>
+    </label>
+    <label>Станция
+      <select name="station_id"><option value="">все</option>{% for s in stations %}<option value="{{ s.station_id }}">{{ s.station_id }}</option>{% endfor %}</select>
+    </label>
+    <label>SID <input name="sid" maxlength="200" size="36"></label>
+    <button type="submit">Показать</button>
+    <span id="loading" class="htmx-indicator muted">загрузка…</span>
+  </form>
+  <p>
+    <button class="secondary" hx-get="/audit/verify" hx-target="#chain">Проверить целостность</button>
+    <span id="chain"></span>
+  </p>
+</div>
+<div class="card">
+  <h2>Срок хранения</h2>
+  <p>Записи хранятся {{ retention_days }} дн., затем выгружаются в подписанный архив и удаляются.
+  {% if checkpoint %}Последняя очистка — {{ checkpoint.purged_at|ts }}: удалены записи до № {{ checkpoint.seq }}, архив <code>{{ checkpoint.archive }}</code>.{% else %}Очистка ещё не выполнялась.{% endif %}</p>
+  {% if is_admin %}
+  <form class="inline" method="post" action="/audit/purge">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="secondary" type="submit">Очистить по сроку хранения</button>
+  </form>
+  <form class="inline" method="post" action="/audit/anchor">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <button class="secondary" type="submit">Зафиксировать конец журнала</button>
+  </form>
+  {% endif %}
+</div>
+<div id="rows"></div>
+{% endblock %}

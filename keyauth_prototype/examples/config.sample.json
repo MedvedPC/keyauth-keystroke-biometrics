@@ -1,0 +1,50 @@
+{
+  "feature": {
+    "max_hold_s": 3.0,
+    "autorepeat_hold_s": 0.0,
+    "max_interval_s": 2.0
+  },
+  "policy": {
+    "schema_version": 1,
+    "version": 1,
+    "window_keystrokes": 40,
+    "window_step": 10,
+    "training_window_count": 50,
+    "continuous_threshold": 0.5,
+    "confidence_decay": 0.9,
+    "confidence_block": 0.3,
+    "continuous_method": "manhattan_scaled",
+    "min_window_coverage": 0.3,
+    "n_reference_samples": 12,
+    "login_threshold": 0.5,
+    "max_ritm_failures": 3,
+    "login_method": "manhattan_scaled",
+    "replay_min_distance": 0.05,
+    "replay_method": "manhattan_scaled",
+    "max_injected_per_window": 0,
+    "recent_vectors_count": 8,
+    "recent_vectors_min_distance": 0.15,
+    "adaptation_enabled": true,
+    "adaptation_min_score": 0.6,
+    "adaptation_batch_max": 50,
+    "fail_closed_on_corrupt_cache": true,
+    "quota_max_events_per_sec": 40,
+    "quota_max_message_bytes": 64
+  },
+  "keyclass_table_version": 1,
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8443,
+    "server_public_key": "",
+    "ca_file": "",
+    "cert_file": "",
+    "key_file": "",
+    "key_password_file": "",
+    "timeout_s": 10.0,
+    "max_response_bytes": 8388608,
+    "sync_interval_s": 300,
+    "outbox_max_events": 5000,
+    "audit_batch_max": 200
+  },
+  "fail_closed_without_policy": true
+}

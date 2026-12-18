@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+.venv-build/
+build/
+dist/
+node_modules/
+
+# Данные и артефакты сбора (в репозиторий не входят)
+*.kcr
+*.kcpkg
+keycollect/lab/
+data/
+results/
+reports/
+
+# Отчёты и журналы
+*.log
+.idea/
+.vscode/

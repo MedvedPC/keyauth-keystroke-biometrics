@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Обзор</h1>
+<div class="grid">
+  <div class="card"><div class="stat">{{ stations }}</div><div class="stat-label">станций</div></div>
+  <div class="card"><div class="stat">{{ users }}</div><div class="stat-label">пользователей</div></div>
+  <div class="card"><div class="stat">{{ templates|length }}</div><div class="stat-label">шаблонов (действующих)</div></div>
+  <div class="card"><div class="stat">{{ policy.version }}</div><div class="stat-label">версия политики</div></div>
+  <div class="card"><div class="stat">{{ events }}</div><div class="stat-label">записей журнала</div></div>
+</div>
+
+<div class="card">
+  <h2>Целостность журнала</h2>
+  <p class="muted">Проверка цепочки HMAC и непрерывности номеров записей.</p>
+  <button class="secondary" hx-get="/audit/verify" hx-target="#chain" hx-swap="innerHTML">Проверить</button>
+  <span id="chain"></span>
+</div>
+
+{% if is_admin %}
+<h2>Ожидают решения</h2>
+<div class="card">
+  {% if not reenroll and not candidates %}<p class="muted">Нет запросов.</p>{% endif %}
+  {% if reenroll %}<p>Запросов повторной регистрации: {{ reenroll|length }}. <a href="/requests">Открыть</a></p>{% endif %}
+  {% if candidates %}<p>Кандидатов адаптации с большим дрейфом: {{ candidates|length }}. <a href="/requests">Открыть</a></p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

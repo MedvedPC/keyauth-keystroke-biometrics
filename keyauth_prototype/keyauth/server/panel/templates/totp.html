@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Двухфакторная аутентификация — keyauth{% endblock %}
+{% block content %}
+<div class="card totp">
+  <h1>Двухфакторная аутентификация</h1>
+  {% if enrolled %}
+    <p><span class="badge ok">подключена</span> с {{ enrolled|ts }}.</p>
+    <p class="muted">Если телефон утерян, TOTP сбрасывает другой администратор на странице «Администраторы» или команда <code>reset-totp</code>.</p>
+  {% else %}
+    <p>Для входа в панель нужен одноразовый код. Отсканируйте QR-код приложением Google Authenticator (или другим, поддерживающим TOTP) либо введите ключ вручную.</p>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <div class="totp-setup">
+      <img class="qr" src="/account/totp/qr.svg" width="245" height="245" alt="QR-код для приложения-аутентификатора">
+      <div>
+        <p class="muted">Ключ для ручного ввода (сервис — {{ issuer }}, учётная запись — {{ username }}, тип ключа — по времени):</p>
+        <p class="totp-key mono">{% for g in key_groups %}<span>{{ g }}</span> {% endfor %}</p>
+        <form class="stack" method="post" action="/account/totp/confirm" autocomplete="off">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <label>Код из приложения <input name="code" required inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7" autocomplete="one-time-code"></label>
+          <button type="submit">Подключить</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+  {% if not me %}
+  <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="link" type="submit">Выйти</button></form>
+  {% endif %}
+</div>
+{% endblock %}

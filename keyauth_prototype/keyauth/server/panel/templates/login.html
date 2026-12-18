@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Вход — keyauth{% endblock %}
+{% block content %}
+<div class="card login">
+  <h1>Вход администратора</h1>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form class="stack" method="post" action="/login" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ login_csrf }}">
+    <label>Имя пользователя <input name="username" required maxlength="64" autocomplete="username"></label>
+    <label>Пароль <input name="password" type="password" required maxlength="256" autocomplete="current-password"></label>
+    <button type="submit">Войти</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Пользователи</h1>
+<div class="card">
+  <h2>Добавить пользователя</h2>
+  <form class="row" method="post" action="/users">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <label>SID учётной записи <input name="sid" required maxlength="200" placeholder="S-1-5-21-…" size="44"></label>
+    <label>Отображаемое имя <input name="display_name" maxlength="128"></label>
+    <button type="submit">Добавить</button>
+  </form>
+</div>
+<div class="table-wrap"><table>
+  <tr><th>Имя</th><th>SID</th><th>Состояние</th><th>Адаптация</th><th>Создан</th></tr>
+  {% for u in users %}
+  <tr>
+    <td><a href="/users/{{ u.sid }}">{{ u.display_name or "—" }}</a></td>
+    <td><code>{{ u.sid }}</code></td>
+    <td>{% if u.enabled %}<span class="badge ok">включён</span>{% else %}<span class="badge bad">отключён</span>{% endif %}</td>
+    <td>{% if u.adaptation_enabled %}да{% else %}нет{% endif %}</td>
+    <td class="muted">{{ u.created_at|ts }}</td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="muted">Пользователей нет.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}
